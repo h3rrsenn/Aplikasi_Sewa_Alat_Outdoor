@@ -1,0 +1,117 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema:
+      - migrations/00001_user.sql
+      - migrations/00008_user_profile.sql
+    queries: internal/concepts/user/query.sql
+    gen:
+      go:
+        package: user
+        out: internal/concepts/user
+        sql_package: pgx/v5
+        emit_json_tags: true
+        emit_empty_slices: true
+        overrides:
+          - db_type: timestamptz
+            go_type: {import: time, type: Time}
+          - db_type: date
+            go_type: {import: time, type: Time}
+  - engine: postgresql
+    schema: migrations/00002_session.sql
+    queries: internal/concepts/session/query.sql
+    gen:
+      go:
+        package: session
+        out: internal/concepts/session
+        sql_package: pgx/v5
+        emit_json_tags: true
+        emit_empty_slices: true
+        overrides:
+          - db_type: timestamptz
+            go_type: {import: time, type: Time}
+          - db_type: date
+            go_type: {import: time, type: Time}
+  - engine: postgresql
+    schema: migrations/00003_category.sql
+    queries: internal/concepts/category/query.sql
+    gen:
+      go:
+        package: category
+        out: internal/concepts/category
+        sql_package: pgx/v5
+        emit_json_tags: true
+        emit_empty_slices: true
+        overrides:
+          - db_type: timestamptz
+            go_type: {import: time, type: Time}
+          - db_type: date
+            go_type: {import: time, type: Time}
+  - engine: postgresql
+    schema:
+      - migrations/00004_gear.sql
+      - migrations/00012_gear_image.sql
+    queries: internal/concepts/gear/query.sql
+    gen:
+      go:
+        package: gear
+        out: internal/concepts/gear
+        sql_package: pgx/v5
+        emit_json_tags: true
+        emit_empty_slices: true
+        overrides:
+          - db_type: timestamptz
+            go_type: {import: time, type: Time}
+          - db_type: date
+            go_type: {import: time, type: Time}
+  - engine: postgresql
+    schema:
+      - migrations/00005_rental.sql
+      - migrations/00009_rental_reservation.sql
+    queries: internal/concepts/rental/query.sql
+    gen:
+      go:
+        package: rental
+        out: internal/concepts/rental
+        sql_package: pgx/v5
+        emit_json_tags: true
+        emit_empty_slices: true
+        overrides:
+          - db_type: timestamptz
+            go_type: {import: time, type: Time}
+          - db_type: date
+            go_type: {import: time, type: Time}
+  - engine: postgresql
+    schema:
+      - migrations/00006_payment.sql
+      - migrations/00010_payment_qris.sql
+    queries: internal/concepts/payment/query.sql
+    gen:
+      go:
+        package: payment
+        out: internal/concepts/payment
+        sql_package: pgx/v5
+        emit_json_tags: true
+        emit_empty_slices: true
+        overrides:
+          - db_type: timestamptz
+            go_type: {import: time, type: Time}
+          - db_type: date
+            go_type: {import: time, type: Time}
+  - engine: postgresql
+    schema:
+      - migrations/00007_review.sql
+      - migrations/00011_review_images.sql
+    queries: internal/concepts/review/query.sql
+    gen:
+      go:
+        package: review
+        out: internal/concepts/review
+        sql_package: pgx/v5
+        emit_json_tags: true
+        emit_empty_slices: true
+        overrides:
+          - db_type: timestamptz
+            go_type: {import: time, type: Time}
+          - db_type: date
+            go_type: {import: time, type: Time}

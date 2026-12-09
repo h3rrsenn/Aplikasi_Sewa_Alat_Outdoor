@@ -1,0 +1,76 @@
+version: "2"
+linters:
+  enable:
+    - depguard
+  settings:
+    depguard:
+      rules:
+        isolate-user:
+          files: ["**/internal/concepts/user/**"]
+          deny:
+            - {pkg: sewagear/internal/concepts/session, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/category, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/gear, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/rental, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/payment, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/review, desc: "concepts must not import each other"}
+        isolate-session:
+          files: ["**/internal/concepts/session/**"]
+          deny:
+            - {pkg: sewagear/internal/concepts/user, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/category, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/gear, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/rental, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/payment, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/review, desc: "concepts must not import each other"}
+        isolate-category:
+          files: ["**/internal/concepts/category/**"]
+          deny:
+            - {pkg: sewagear/internal/concepts/user, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/session, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/gear, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/rental, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/payment, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/review, desc: "concepts must not import each other"}
+        isolate-gear:
+          files: ["**/internal/concepts/gear/**"]
+          deny:
+            - {pkg: sewagear/internal/concepts/user, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/session, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/category, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/rental, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/payment, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/review, desc: "concepts must not import each other"}
+        isolate-rental:
+          files: ["**/internal/concepts/rental/**"]
+          deny:
+            - {pkg: sewagear/internal/concepts/user, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/session, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/category, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/gear, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/payment, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/review, desc: "concepts must not import each other"}
+        isolate-payment:
+          files: ["**/internal/concepts/payment/**"]
+          deny:
+            - {pkg: sewagear/internal/concepts/user, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/session, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/category, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/gear, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/rental, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/review, desc: "concepts must not import each other"}
+        isolate-review:
+          files: ["**/internal/concepts/review/**"]
+          deny:
+            - {pkg: sewagear/internal/concepts/user, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/session, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/category, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/gear, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/rental, desc: "concepts must not import each other"}
+            - {pkg: sewagear/internal/concepts/payment, desc: "concepts must not import each other"}
+        concepts-lowest-layer:
+          files: ["**/internal/concepts/**"]
+          deny:
+            - {pkg: sewagear/internal/syncs, desc: "concepts must not import upper layers"}
+            - {pkg: sewagear/internal/api, desc: "concepts must not import upper layers"}
+            - {pkg: sewagear/internal/integrations, desc: "concepts must not import upper layers"}

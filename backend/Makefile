@@ -1,0 +1,6 @@
+.PHONY: gen test lint run seed
+gen:   ; sqlc generate
+test:  ; go test -race -cover ./...
+lint:  ; golangci-lint run ./...
+run:   ; go run ./cmd/api
+seed:  ; go run ./cmd/seed

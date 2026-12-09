@@ -1,0 +1,786 @@
+openapi: 3.0.3
+info:
+  title: SewaGear API
+  version: 1.0.0
+  description: REST API for renting outdoor gear. Auth is a session cookie (`sg_session`, HttpOnly). Errors use {"error":{"code","message"}}.
+servers:
+  - url: http://localhost:8080/api/v1
+security:
+  - cookieAuth: []
+paths:
+  /auth/register:
+    post:
+      summary: Register a customer account (sets session cookie)
+      description: 'Required role: public'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegisterRequest'}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/User'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /auth/login:
+    post:
+      summary: Log in (sets HttpOnly session cookie)
+      description: 'Required role: public'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LoginRequest'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/User'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /auth/logout:
+    post:
+      summary: Log out (clears cookie)
+      description: 'Required role: public'
+      security: []
+      responses:
+        '204': {description: No content}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /auth/me:
+    get:
+      summary: Current user
+      description: 'Required role: any logged-in'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/User'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /users/me:
+    patch:
+      summary: Update own profile name
+      description: 'Required role: any logged-in'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ProfileRequest'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/User'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /users:
+    get:
+      summary: List users
+      description: 'Required role: admin'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UserList'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /categories:
+    get:
+      summary: List categories
+      description: 'Required role: public'
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CategoryList'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+    post:
+      summary: Create category
+      description: 'Required role: staff, admin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CategoryRequest'}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Category'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /categories/{id}:
+    put:
+      summary: Update category
+      description: 'Required role: staff, admin'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CategoryRequest'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Category'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+    delete:
+      summary: Delete category (409 if gear still uses it)
+      description: 'Required role: admin'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '204': {description: No content}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /gears:
+    get:
+      summary: List/search active gear (?q, ?category_id, ?limit, ?offset)
+      description: 'Required role: public'
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GearList'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+    post:
+      summary: Create gear
+      description: 'Required role: staff, admin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GearRequest'}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Gear'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /gears/{id}:
+    get:
+      summary: Get gear
+      description: 'Required role: public'
+      security: []
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Gear'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+    put:
+      summary: Update gear
+      description: 'Required role: staff, admin'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GearRequest'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Gear'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+    delete:
+      summary: Archive gear
+      description: 'Required role: admin'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '204': {description: No content}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /gears/{id}/image:
+    get:
+      summary: Photo of a gear (public, cacheable)
+      description: 'Returns the image bytes. The catalog uses `?v=<image_version>` so a new upload is picked up.'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '200':
+          description: JPEG, PNG or WebP image
+          content:
+            image/jpeg: {schema: {type: string, format: binary}}
+            image/png: {schema: {type: string, format: binary}}
+            image/webp: {schema: {type: string, format: binary}}
+        '404': {$ref: '#/components/responses/Error'}
+    put:
+      summary: Upload or replace the single photo of a gear
+      description: 'Required role: staff, admin. Raw image bytes (JPEG, PNG or WebP, at most 512 KiB); the type is detected from the content. Only active gear.'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      requestBody:
+        required: true
+        content:
+          image/jpeg: {schema: {type: string, format: binary}}
+          image/png: {schema: {type: string, format: binary}}
+          image/webp: {schema: {type: string, format: binary}}
+      responses:
+        '200':
+          description: The gear with its new image_version
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Gear'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+    delete:
+      summary: Remove the photo of a gear
+      description: 'Required role: staff, admin. The gear falls back to the placeholder (image_version 0).'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '200':
+          description: The gear without a photo
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Gear'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /gears/{id}/availability:
+    get:
+      summary: Units available for ?start&end (YYYY-MM-DD)
+      description: 'Required role: public'
+      security: []
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Availability'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /gears/{id}/reviews:
+    get:
+      summary: List reviews of a gear
+      description: 'Required role: public'
+      security: []
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ReviewList'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+    post:
+      summary: Review a gear you rented and returned
+      description: 'Required role: customer'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ReviewRequest'}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Review'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /reviews/{id}:
+    delete:
+      summary: Delete a review (owner or admin)
+      description: 'Required role: customer (own), admin'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '204': {description: No content}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /reviews/{id}/images:
+    post:
+      summary: Attach a photo to your own review (max 3 per review)
+      description: 'Required role: customer (author of the review). The body is the raw image (JPEG, PNG or WebP, at most 512 KiB); the type is sniffed from the content.'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      requestBody:
+        required: true
+        content:
+          image/jpeg: {schema: {type: string, format: binary}}
+          image/png: {schema: {type: string, format: binary}}
+          image/webp: {schema: {type: string, format: binary}}
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ReviewImage'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /reviews/{id}/images/{imageId}:
+    get:
+      summary: Download a review photo
+      description: 'Required role: public'
+      security: []
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+        - {name: imageId, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '200':
+          description: The image bytes
+          content:
+            image/jpeg: {schema: {type: string, format: binary}}
+            image/png: {schema: {type: string, format: binary}}
+            image/webp: {schema: {type: string, format: binary}}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+    delete:
+      summary: Delete a review photo (author or admin)
+      description: 'Required role: customer (own), admin'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+        - {name: imageId, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '204': {description: No content}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /rentals:
+    post:
+      summary: Place a rental (stock + date checks)
+      description: 'Required role: customer'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RentalRequest'}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Rental'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+    get:
+      summary: List rentals (?status) - own for customers, all for staff
+      description: 'Required role: any logged-in'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalSummaryList'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /rentals/{id}:
+    get:
+      summary: Get rental with items
+      description: 'Required role: owner, staff, admin'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Rental'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /rentals/{id}/cancel:
+    post:
+      summary: Cancel (refunds a paid payment)
+      description: 'Required role: owner, staff, admin'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalSummary'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /rentals/{id}/approve:
+    post:
+      summary: Approve a pending rental
+      description: 'Required role: staff, admin'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalSummary'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /rentals/{id}/reject:
+    post:
+      summary: Reject a pending rental
+      description: 'Required role: staff, admin'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalSummary'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /rentals/{id}/pickup:
+    post:
+      summary: Hand over gear (requires paid payment)
+      description: 'Required role: staff, admin'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalSummary'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /rentals/{id}/return:
+    post:
+      summary: Mark gear returned
+      description: 'Required role: staff, admin'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalSummary'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /rentals/{id}/payment:
+    post:
+      summary: Pay for an approved rental (sandbox, or QRIS)
+      description: |
+        Required role: customer (owner). transfer/ewallet/cash are a sandbox and are marked paid at once.
+        qris returns a *pending* payment with `qris_payload` (render it as a QR code); staff mark it paid
+        with POST /rentals/{id}/payment/confirm. Repeating a qris request returns the same pending payment.
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PayRequest'}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Payment'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+    get:
+      summary: Get the rental's payment
+      description: 'Required role: owner, staff, admin'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Payment'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /rentals/{id}/payment/confirm:
+    post:
+      summary: Confirm a pending QRIS payment (money received)
+      description: 'Required role: staff, admin. The rental must be approved and its payment a pending QRIS payment.'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Payment'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /admin/gears:
+    get:
+      summary: List gear for management, incl. archived (?status=active|archived|all, ?limit, ?offset)
+      description: 'Required role: staff, admin'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GearList'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /gears/{id}/restore:
+    post:
+      summary: Restore an archived gear to the catalog
+      description: 'Required role: admin'
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      responses:
+        '204': {description: No content}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /users/me/email:
+    patch:
+      summary: Change login email (requires current password; 409 if already registered)
+      description: 'Required role: any logged-in user. On success every session of the user is closed on all devices and the session cookie is cleared, so the user must log in again with the new email.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [email, password], properties: {email: {type: string, format: email}, password: {type: string}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/User'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /users/me/password:
+    put:
+      summary: Change password (requires current password; signs out all other devices)
+      description: 'Required role: any logged-in user'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [current_password, new_password], properties: {current_password: {type: string}, new_password: {type: string, minLength: 8, maxLength: 128}}}
+      responses:
+        '204': {description: No content}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /users/me/avatar:
+    get:
+      summary: Download own profile picture
+      description: 'Required role: any logged-in user'
+      responses:
+        '200':
+          description: Image
+          content:
+            image/jpeg: {schema: {type: string, format: binary}}
+            image/png: {schema: {type: string, format: binary}}
+            image/webp: {schema: {type: string, format: binary}}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+    put:
+      summary: Upload or replace profile picture (raw image body, JPEG/PNG/WebP, max 512 KiB; type sniffed server-side)
+      description: 'Required role: any logged-in user'
+      requestBody:
+        required: true
+        content:
+          image/jpeg: {schema: {type: string, format: binary}}
+          image/png: {schema: {type: string, format: binary}}
+          image/webp: {schema: {type: string, format: binary}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/User'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+    delete:
+      summary: Remove profile picture
+      description: 'Required role: any logged-in user'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/User'}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    cookieAuth: {type: apiKey, in: cookie, name: sg_session}
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorBody'}
+  schemas:
+    Empty: {type: object}
+    ErrorBody:
+      type: object
+      properties:
+        error:
+          type: object
+          properties: {code: {type: string}, message: {type: string}}
+    User:
+      type: object
+      properties: {id: {type: integer}, email: {type: string}, name: {type: string}, role: {type: string, enum: [admin, staff, customer]}, created_at: {type: string, format: date-time}, avatar_url: {type: string, description: Empty when no picture}}
+    UserList: {type: array, items: {$ref: '#/components/schemas/User'}}
+    RegisterRequest:
+      type: object
+      required: [email, name, password]
+      properties: {email: {type: string, format: email, maxLength: 254}, name: {type: string, minLength: 2, maxLength: 80}, password: {type: string, minLength: 8, maxLength: 128}}
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties: {email: {type: string, format: email}, password: {type: string}}
+    ProfileRequest: {type: object, required: [name], properties: {name: {type: string, minLength: 2, maxLength: 80}}}
+    Category: {type: object, properties: {id: {type: integer}, name: {type: string}, description: {type: string}}}
+    CategoryList: {type: array, items: {$ref: '#/components/schemas/Category'}}
+    CategoryRequest: {type: object, required: [name], properties: {name: {type: string, minLength: 2, maxLength: 60}, description: {type: string, maxLength: 500}}}
+    Gear:
+      type: object
+      properties: {id: {type: integer}, category_id: {type: integer}, name: {type: string}, description: {type: string}, daily_price: {type: integer, description: IDR per day}, stock: {type: integer}, active: {type: boolean}, created_at: {type: string, format: date-time}, image_version: {type: integer, description: '0 = no photo; otherwise the photo exists and this number is the cache buster for GET /gears/{id}/image'}}
+    GearList: {type: array, items: {$ref: '#/components/schemas/Gear'}}
+    GearRequest:
+      type: object
+      required: [category_id, name, daily_price, stock]
+      properties: {category_id: {type: integer, minimum: 1}, name: {type: string, minLength: 2, maxLength: 120}, description: {type: string, maxLength: 2000}, daily_price: {type: integer, minimum: 0}, stock: {type: integer, minimum: 0, maximum: 10000}}
+    Availability: {type: object, properties: {gear_id: {type: integer}, available: {type: integer}}}
+    Review: {type: object, properties: {id: {type: integer}, gear_id: {type: integer}, user_id: {type: integer}, author_name: {type: string}, rating: {type: integer, minimum: 1, maximum: 5}, comment: {type: string}, created_at: {type: string, format: date-time}, images: {type: array, items: {$ref: '#/components/schemas/ReviewImage'}}}}
+    ReviewImage: {type: object, properties: {id: {type: integer}, url: {type: string, description: 'Public, cacheable image URL'}}}
+    ReviewList: {type: array, items: {$ref: '#/components/schemas/Review'}}
+    ReviewRequest: {type: object, required: [rating], properties: {rating: {type: integer, minimum: 1, maximum: 5}, comment: {type: string, maxLength: 1000}}}
+    RentalSummary:
+      type: object
+      properties: {id: {type: integer}, customer_id: {type: integer}, start_date: {type: string, format: date-time}, end_date: {type: string, format: date-time}, status: {type: string, enum: [pending, approved, rejected, picked_up, returned, cancelled]}, total_price: {type: integer}, created_at: {type: string, format: date-time}, pickup_time: {type: string, example: '09:00', description: 'HH:MM collection time'}, notes: {type: string}, status_changed_at: {type: string, format: date-time}}
+    RentalSummaryList: {type: array, items: {$ref: '#/components/schemas/RentalSummary'}}
+    RentalItem: {type: object, properties: {rental_id: {type: integer}, gear_id: {type: integer}, gear_name: {type: string}, quantity: {type: integer}, unit_price: {type: integer}}}
+    Rental:
+      allOf:
+        - {$ref: '#/components/schemas/RentalSummary'}
+        - {type: object, properties: {items: {type: array, items: {$ref: '#/components/schemas/RentalItem'}}, payment_due_at: {type: string, format: date-time, description: 'Only while approved and unpaid; the reservation is cancelled automatically after this moment'}}}
+    RentalRequest:
+      type: object
+      required: [start_date, end_date, items]
+      properties:
+        start_date: {type: string, format: date}
+        end_date: {type: string, format: date}
+        pickup_time: {type: string, example: '09:00', description: 'HH:MM within warehouse hours 08:00-17:00; defaults to 09:00'}
+        notes: {type: string, maxLength: 300, description: 'Optional note for the warehouse'}
+        items: {type: array, minItems: 1, maxItems: 20, items: {type: object, required: [gear_id, quantity], properties: {gear_id: {type: integer, minimum: 1}, quantity: {type: integer, minimum: 1, maximum: 20}}}}
+    PayRequest: {type: object, required: [method], properties: {method: {type: string, enum: [transfer, ewallet, cash, qris]}}}
+    Payment: {type: object, properties: {id: {type: integer}, rental_id: {type: integer}, amount: {type: integer}, method: {type: string, enum: [transfer, ewallet, cash, qris]}, status: {type: string, enum: [pending, paid, refunded]}, created_at: {type: string, format: date-time}, qris_payload: {type: string, description: 'Dynamic QRIS string (empty unless method is qris)'}}}
