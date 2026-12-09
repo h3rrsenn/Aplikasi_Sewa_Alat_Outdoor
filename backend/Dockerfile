@@ -1,7 +1,7 @@
 # sqlc binary (the repo does not commit generated code, so the image generates it)
 FROM sqlc/sqlc:1.28.0 AS sqlc
 
-FROM golang:1.24-alpine AS build
+FROM golang:1.25-alpine AS build
 WORKDIR /src
 COPY --from=sqlc /workspace/sqlc /usr/local/bin/sqlc
 COPY . .
