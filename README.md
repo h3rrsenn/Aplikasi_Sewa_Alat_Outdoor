@@ -1,6 +1,6 @@
 # SewaGear ⛺ — Aplikasi Sewa Alat Outdoor
 
-SewaGear memudahkan pendaki dan pecinta alam menyewa tenda, carrier, kompor, sleeping bag, dan perlengkapan outdoor lain.
+SewaGear memudahkan pendaki dan pecinta alam menyewa tenda, carrier, kompor, sleeping bag, dan perlengkapan outdoor lainnya.
 Pelanggan mencari alat, mengecek ketersediaan per tanggal, memesan, membayar (sandbox), dan memberi ulasan; petugas gudang
 menyetujui pesanan serta mencatat serah-terima dan pengembalian; admin mengelola katalog dan pengguna.
 
