@@ -61,7 +61,6 @@ npm install                 # termasuk qrcode.react untuk menampilkan QR
 npm run gen:api             # opsional: types dari docs/openapi.yaml
 npm run dev                 # http://localhost:3000
 ```
-Akun demo (password `Password123!`): `admin@sewagear.id`, `staff@sewagear.id`, `budi@sewagear.id` (customer).
 
 ### Mengganti role pengguna (manual)
 
