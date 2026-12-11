@@ -10,9 +10,9 @@ otomatis dan stok dilepas. Pembayaran bisa lewat **QRIS** (kode QR dinamis denga
 
 | | URL |
 |---|---|
-| **Frontend (live)** | _https://…vercel.app_ ← isi |
-| **API (live)** | _https://….fly.dev_ — health: `/healthz` ← isi |
-| **Repository** | _https://github.com/<org>/<repo>_ ← isi |
+| **Frontend (live)** | _https://sewagear.vercel.app_ |
+| **API (live)** | _https://sewagear-api.fly.dev_ — health: `/healthz` |
+| **Repository** | _https://github.com/h3rrsenn/Aplikasi_Sewa_Alat_Outdoor.git<org>_ |
 
 ## Teknologi
 Go + chi · pgx + sqlc · goose · go-playground/validator · argon2id · PostgreSQL 17 · Next.js (App Router) + TypeScript + Tailwind + Zod · Playwright · Vitest · GitHub Actions · Docker · Fly.io / Vercel / Neon.
