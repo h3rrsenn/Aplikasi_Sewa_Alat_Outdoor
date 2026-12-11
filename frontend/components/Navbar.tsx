@@ -3,7 +3,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth, useCart } from "@/app/providers";
 import UserMenu from "@/components/UserMenu";
+ 
 
+// upd navbar mobile
 // min-h-11 = 44px touch target; whitespace-nowrap keeps each link on one line inside the scrolling row.
 const link = "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-sm hover:bg-white/10 hover:underline";
 
