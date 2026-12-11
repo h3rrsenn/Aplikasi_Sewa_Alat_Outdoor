@@ -14,13 +14,6 @@ otomatis dan stok dilepas. Pembayaran bisa lewat **QRIS** (kode QR dinamis denga
 | **API (live)** | _https://….fly.dev_ — health: `/healthz` ← isi |
 | **Repository** | _https://github.com/<org>/<repo>_ ← isi |
 
-## Tim
-| Nama | Peran | GitHub |
-|---|---|---|
-| _Nama 1_ | _mis. Backend / concept & syncs_ | @… |
-| _Nama 2_ | _mis. Frontend & UX_ | @… |
-| _Nama 3_ | _mis. Database, CI/CD, testing_ | @… |
-
 ## Teknologi
 Go + chi · pgx + sqlc · goose · go-playground/validator · argon2id · PostgreSQL 17 · Next.js (App Router) + TypeScript + Tailwind + Zod · Playwright · Vitest · GitHub Actions · Docker · Fly.io / Vercel / Neon.
 
