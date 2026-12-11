@@ -135,7 +135,7 @@ export default function AdminPage() {
             </div>
             <input ref={fileRef} data-testid="gear-photo-input" type="file" accept="image/jpeg,image/png,image/webp" className="hidden" tabIndex={-1} aria-hidden="true" onChange={uploadPhoto} />
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button className="btn-primary">Simpan perubahan</button>
             <button type="button" className="btn-ghost" onClick={() => setEditing(null)}>Batal</button>
           </div>
@@ -164,7 +164,7 @@ export default function AdminPage() {
       <section className="space-y-3" aria-labelledby="list-title">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="list-title" className="text-xl font-bold">Daftar alat</h2>
-          <div role="group" aria-label="Filter status alat" className="flex gap-2">
+          <div role="group" aria-label="Filter status alat" className="flex flex-wrap gap-2">
             {TABS.map((t) => (
               <button key={t.key} type="button" aria-pressed={status === t.key} onClick={() => setStatus(t.key)}
                 className={status === t.key ? "btn bg-forest-700 text-white" : "btn-ghost"}>{t.label}</button>

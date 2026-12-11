@@ -54,7 +54,7 @@ export default function RentalDetailPage() {
     <div className="mx-auto max-w-2xl space-y-5">
       <Link href="/rentals" className="text-sm text-forest-700 hover:underline">← Daftar penyewaan</Link>
       <div className="card space-y-4">
-        <div className="flex items-center gap-3"><h1 className="text-2xl font-extrabold">Reservasi {reservationCode(rental.id)}</h1><StatusBadge status={s} /></div>
+        <div className="flex flex-wrap items-center gap-3"><h1 className="text-2xl font-extrabold">Reservasi {reservationCode(rental.id)}</h1><StatusBadge status={s} /></div>
         <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
           <div><dt className="inline text-stone-600">Tanggal sewa: </dt><dd className="inline font-medium">{dateOnly(rental.start_date)} → {dateOnly(rental.end_date)}</dd></div>
           <div><dt className="inline text-stone-600">Jam ambil: </dt><dd className="inline font-medium">{rental.pickup_time}</dd></div>

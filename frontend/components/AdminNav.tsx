@@ -12,7 +12,7 @@ export default function AdminNav() {
     ...(user?.role === "admin" ? [{ href: "/admin/users", label: "Pengguna" }] : []),
   ];
   return (
-    <nav aria-label="Menu kelola" className="flex gap-2">
+    <nav aria-label="Menu kelola" className="flex flex-wrap gap-2">
       {items.map((i) => (
         <Link key={i.href} href={i.href} aria-current={path === i.href ? "page" : undefined}
           className={path === i.href ? "btn bg-forest-700 text-white" : "btn-ghost"}>{i.label}</Link>

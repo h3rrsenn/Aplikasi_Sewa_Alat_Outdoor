@@ -28,22 +28,22 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
 
   return (
     <div className="space-y-8">
-      <section className="rounded-3xl bg-gradient-to-br from-forest-700 to-forest-900 p-8 text-white md:p-12">
-        <h1 className="text-3xl font-extrabold md:text-5xl">Sewa alat outdoor, tanpa ribet.</h1>
+      <section className="rounded-3xl bg-gradient-to-br from-forest-700 to-forest-900 p-5 text-white sm:p-8 md:p-12">
+        <h1 className="text-2xl font-extrabold sm:text-3xl md:text-5xl">Sewa alat outdoor, tanpa ribet.</h1>
         <p className="mt-3 max-w-xl text-forest-100">Tenda, carrier, kompor, sleeping bag — pilih tanggal, booking, ambil, dan berangkat.</p>
-        <form className="mt-6 flex max-w-xl gap-2" action="/">
+        <form className="mt-5 flex max-w-xl gap-2" action="/">
           <label htmlFor="q" className="sr-only">Cari alat</label>
-          <input id="q" name="q" defaultValue={sp.q} placeholder="Cari tenda, carrier, headlamp…" className="input text-stone-900" />
+          <input id="q" name="q" defaultValue={sp.q} placeholder="Cari tenda, carrier, headlamp…" className="input min-w-0 flex-1 text-stone-900" />
           {sp.category && <input type="hidden" name="category" value={sp.category} />}
-          <button className="btn bg-ember text-white hover:opacity-90">Cari</button>
+          <button className="btn shrink-0 bg-ember text-white hover:opacity-90">Cari</button>
         </form>
       </section>
 
-      <div className="flex flex-wrap gap-2">
-        <Link href="/" className={`btn ${!sp.category ? "bg-forest-700 text-white" : "btn-ghost"}`}>Semua</Link>
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+        <Link href="/" className={`btn shrink-0 whitespace-nowrap ${!sp.category ? "bg-forest-700 text-white" : "btn-ghost"}`}>Semua</Link>
         {categories.map((c) => (
           <Link key={c.id} href={`/?category=${c.id}`}
-            className={`btn ${sp.category === String(c.id) ? "bg-forest-700 text-white" : "btn-ghost"}`}>{c.name}</Link>
+            className={`btn shrink-0 whitespace-nowrap ${sp.category === String(c.id) ? "bg-forest-700 text-white" : "btn-ghost"}`}>{c.name}</Link>
         ))}
       </div>
 
@@ -53,7 +53,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-testid="gear-grid">
         {gears.map((g) => (
           <Link key={g.id} href={`/gears/${g.id}`} className="card transition hover:-translate-y-1 hover:shadow-md">
-            <GearImage gear={g} className="mb-4 h-28 w-full rounded-xl" />
+            <GearImage gear={g} className="mb-4 h-40 w-full rounded-xl sm:h-28" />
             <p className="text-xs font-semibold uppercase tracking-wide text-forest-600">{catName.get(g.category_id)}</p>
             <h2 className="mt-1 text-lg font-bold">{g.name}</h2>
             <p className="mt-1 line-clamp-2 text-sm text-stone-600">{g.description}</p>

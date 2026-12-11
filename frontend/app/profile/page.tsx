@@ -110,7 +110,7 @@ export default function ProfilePage() {
 
       <section className="card space-y-3" aria-labelledby="info-title">
         <h2 id="info-title" className="text-xl font-bold">Informasi akun</h2>
-        <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1 text-sm">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <dt className="font-semibold">Role</dt><dd>{user.role}</dd>
           <dt className="font-semibold">Bergabung</dt><dd>{dateOnly(user.created_at)}</dd>
         </dl>

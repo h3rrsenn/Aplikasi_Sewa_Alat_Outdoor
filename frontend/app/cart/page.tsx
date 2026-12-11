@@ -46,8 +46,8 @@ export default function CartPage() {
         <div className="grid gap-6 md:grid-cols-3">
           <div className="space-y-3 md:col-span-2">
             {items.map(({ gear, quantity }) => (
-              <div key={gear.id} className="card flex items-center gap-4">
-                <div className="flex-1"><p className="font-bold">{gear.name}</p><p className="text-sm text-stone-600">{rupiah(gear.daily_price)} / hari</p></div>
+              <div key={gear.id} className="card flex flex-wrap items-center gap-3 sm:gap-4">
+                <div className="min-w-40 flex-1"><p className="font-bold">{gear.name}</p><p className="text-sm text-stone-600">{rupiah(gear.daily_price)} / hari</p></div>
                 <input type="number" min={1} max={Math.min(gear.stock, 20)} value={quantity} aria-label={`Jumlah ${gear.name}`}
                   className="input w-20!" onChange={(e) => setQty(gear.id, Number(e.target.value) || 1)} />
                 <button className="btn-ghost" onClick={() => remove(gear.id)}>Hapus</button>

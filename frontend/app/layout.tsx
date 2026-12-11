@@ -16,7 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           <a href="#main" className="skip-link">Lewati ke konten</a>
           <Navbar />
-          <main id="main" className="mx-auto max-w-6xl px-4 py-8"><AuthGate>{children}</AuthGate></main>
+          <main id="main" className="mx-auto max-w-6xl px-4 py-5 md:py-8"><AuthGate>{children}</AuthGate></main>
           <footer className="py-10 text-center text-sm text-stone-600">© SewaGear — siap naik gunung kapan saja</footer>
         </Providers>
       </body>
