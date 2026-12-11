@@ -1,0 +1,5 @@
+.env
+bin/
+data.sql
+*.sql.bak
+.env.local
