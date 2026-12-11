@@ -11,7 +11,7 @@ otomatis dan stok dilepas. Pembayaran bisa lewat **QRIS** (kode QR dinamis denga
 | | URL |
 |---|---|
 | **Frontend (live)** | _https://sewagear.vercel.app_ |
-| **API (live)** | _https://sewagear-api.fly.dev_ — health: `/healthz` |
+| **API (live)** | _https://sewagear-api.fly.dev/healthz_ |
 | **Repository** | _https://github.com/h3rrsenn/Aplikasi_Sewa_Alat_Outdoor.git<org>_ |
 
 ## Teknologi
